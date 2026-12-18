@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AttendSafe | Student Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">A</div>
+                <div>
+                    <h2>AttendSafe</h2>
+                    <p>Student Portal</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#dashboard" class="nav-link active">
+                    <span>▦</span>
+                    Dashboard
+                </a>
+
+                <a href="#subjects" class="nav-link">
+                    <span>▤</span>
+                    My Subjects
+                </a>
+
+                <a href="#activity" class="nav-link">
+                    <span>◷</span>
+                    Attendance History
+                </a>
+
+                <a href="#analytics" class="nav-link">
+                    <span>▥</span>
+                    Analytics
+                </a>
+
+                <a href="#add-subject" class="nav-link">
+                    <span>＋</span>
+                    Add Subject
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-status">
+                    <span class="online-dot"></span>
+                    System Operational
+                </div>
+                <p>AttendSafe v2.0</p>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div>
+                    <p class="breadcrumb">Student Portal / Dashboard</p>
+                </div>
+
+                <div class="profile-area">
+                    <div class="profile-avatar">S</div>
+                    <span>Student</span>
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="dashboard-content">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h1>Student Dashboard</h1>
+                        <p>
+                            Welcome back! Here's your attendance overview.
+                        </p>
+                    </div>
+
+                    <button
+                        class="add-button"
+                        onclick="document.getElementById('add-subject').scrollIntoView({behavior:'smooth'})"
+                    >
+                        + Add Subject
+                    </button>
+
+                </div>
+
+
+                <!-- STATISTICS -->
+                <section class="stats-grid">
+
+                    <article class="stat-card">
+
+                        <div class="stat-heading">
+                            <span>Overall Attendance</span>
+                            <span class="stat-icon">%</span>
+                        </div>
+
+                        <h2 id="overallAttendance">0%</h2>
+
+                        <p>Across all subjects</p>
+
+                        <div class="stat-progress">
+                            <div
+                                id="overallProgress"
+                                style="width: 0%"
+                            ></div>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-heading">
+                            <span>Total Classes</span>
+                            <span class="stat-icon">▤</span>
+                        </div>
+
+                        <h2 id="totalClasses">0</h2>
+
+                        <p>Classes conducted</p>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-heading">
+                            <span>Classes Attended</span>
+                            <span class="stat-icon">✓</span>
+                        </div>
+
+                        <h2 id="presentClasses">0</h2>
+
+                        <p>Present classes</p>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-heading">
+                            <span>Total Subjects</span>
+                            <span class="stat-icon">▦</span>
+                        </div>
+
+                        <h2 id="totalSubjects">0</h2>
+
+                        <p>Subjects being tracked</p>
+
+                    </article>
+
+                </section>
+
+
+                <!-- MAIN DASHBOARD GRID -->
+                <section class="dashboard-grid">
+
+                    <!-- SUBJECT-WISE ATTENDANCE -->
+                    <article id="subjects" class="panel subjects-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Subject-wise Attendance</h2>
+                                <p>Attendance performance across subjects</p>
+                            </div>
+
+                            <a href="#add-subject">Manage</a>
+                        </div>
+
+
+                        <div id="subjectsList" class="subjects-list">
+
+                            <div class="empty-state">
+                                <h3>No subjects added</h3>
+                                <p>
+                                    Add your first subject to see attendance.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- RECENT ACTIVITY -->
+                    <article id="activity" class="panel activity-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Recent Activity</h2>
+                                <p>Your latest attendance records</p>
+                            </div>
+                        </div>
+
+
+                        <div id="recentActivity">
+
+                            <div class="empty-state">
+                                <h3>No activity yet</h3>
+                                <p>
+                                    Your daily attendance will appear here.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- ANALYTICS -->
+                <section id="analytics" class="panel analytics-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Attendance Analytics</h2>
+                            <p>Your attendance trends over time</p>
+                        </div>
+                    </div>
+
+                    <div id="weeklyChart" class="chart-area">
+
+                        <div class="chart-empty">
+                            <span>▥</span>
+                            <p>
+                                Attendance analytics will appear here
+                                after you record classes.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ADD SUBJECT -->
+                <section id="add-subject" class="panel add-subject-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Add New Subject</h2>
+                            <p>Set up attendance tracking for a subject</p>
+                        </div>
+                    </div>
+
+
+                    <form id="subjectForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="subjectName">
+                                    Subject Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="subjectName"
+                                    placeholder="e.g. Mathematics"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="attendanceMode">
+                                    Attendance Method
+                                </label>
+
+                                <select id="attendanceMode">
+
+                                    <option value="manual">
+                                        Manual Entry
+                                    </option>
+
+                                    <option value="daily">
+                                        Daily Tracking
+                                    </option>
+
+                                </select>
+                            </div>
+
+
+                            <div id="manualFields" class="form-grid manual-fields">
+
+                                <div class="form-group">
+                                    <label for="attended">
+                                        Classes Attended
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="attended"
+                                        min="0"
+                                        step="1"
+                                        value="0"
+                                    >
+                                </div>
+
+
+                                <div class="form-group">
+                                    <label for="total">
+                                        Total Classes
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="total"
+                                        min="0"
+                                        step="1"
+                                        value="0"
+                                    >
+                                </div>
+
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="required">
+                                    Required Attendance (%)
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="required"
+                                    min="1"
+                                    max="100"
+                                    step="any"
+                                    value="75"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+
+                        <p id="errorMessage" class="error-message"></p>
+
+
+                        <button type="submit" class="submit-button">
+                            + Add Subject
+                        </button>
+
+                    </form>
+
+                </section>
+
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="footer">
+                <p>AttendSafe © 2026 · Student Attendance Management</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
