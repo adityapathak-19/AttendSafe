@@ -1,7 +1,8 @@
 
 /* ==========================================
-   ATTENDSAFE 3.0
+   ATTENDSAFE 3.1
    Cloud Storage + Student Profile
+   Improved Error Handling + Loading States
 ========================================== */
 
 // ==========================================
@@ -32,9 +33,10 @@ const weeklyChart = document.getElementById("weeklyChart");
 
 let subjects = [];
 let currentUserId = null;
+let isSaving = false;
 
 // ==========================================
-// 3. HELPERS
+// 3. HELPER FUNCTIONS
 // ==========================================
 
 function escapeHTML(value) {
@@ -55,6 +57,21 @@ function getTodayDate() {
         String(today.getMonth() + 1).padStart(2, "0"),
         String(today.getDate()).padStart(2, "0")
     ].join("-");
+}
+
+function showMessage(element, message, type = "error") {
+    if (!element) return;
+
+    element.textContent = message;
+    element.style.color = type === "success" ? "#16834a" : "#d34b4b";
+}
+
+function getErrorMessage(error) {
+    if (!navigator.onLine) {
+        return "No internet connection. Please check your network.";
+    }
+
+    return error?.message || "Something went wrong. Please try again.";
 }
 
 function getAttendance(subject) {
@@ -257,6 +274,8 @@ async function loadSubjectsFromCloud() {
 // ==========================================
 
 function updateFormMode() {
+    if (!manualFields || !attendanceModeInput) return;
+
     manualFields.style.display =
         attendanceModeInput.value === "manual" ? "grid" : "none";
 }
@@ -268,29 +287,33 @@ function updateFormMode() {
 async function addSubject(event) {
     event.preventDefault();
 
+    if (isSaving) return;
+
     const name = subjectNameInput.value.trim();
     const mode = attendanceModeInput.value;
     const attended = Number(attendedInput.value);
     const total = Number(totalInput.value);
     const required = Number(requiredInput.value);
 
-    errorMessage.textContent = "";
+    showMessage(errorMessage, "");
 
     if (!name) {
-        errorMessage.textContent = "Enter a subject name.";
+        showMessage(errorMessage, "Enter a subject name.");
         return;
     }
 
     if (subjects.some(subject =>
         subject.name.toLowerCase() === name.toLowerCase()
     )) {
-        errorMessage.textContent = "Subject already exists.";
+        showMessage(errorMessage, "Subject already exists.");
         return;
     }
 
     if (!Number.isFinite(required) || required <= 0 || required > 100) {
-        errorMessage.textContent =
-            "Required attendance must be between 1 and 100.";
+        showMessage(
+            errorMessage,
+            "Required attendance must be between 1 and 100."
+        );
         return;
     }
 
@@ -304,18 +327,27 @@ async function addSubject(event) {
             total < 0 ||
             attended > total
         ) {
-            errorMessage.textContent = "Enter valid attendance numbers.";
+            showMessage(errorMessage, "Enter valid attendance numbers.");
             return;
         }
     }
+
+    isSaving = true;
 
     const submitButton = subjectForm.querySelector(
         'button[type="submit"]'
     );
 
-    if (submitButton) submitButton.disabled = true;
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Saving...";
+    }
 
     try {
+        if (!currentUserId) {
+            throw new Error("Your session expired. Please sign in again.");
+        }
+
         const newSubject = {
             user_id: currentUserId,
             name,
@@ -342,6 +374,7 @@ async function addSubject(event) {
         });
 
         subjectForm.reset();
+
         attendanceModeInput.value = "manual";
         attendedInput.value = 0;
         totalInput.value = 0;
@@ -350,11 +383,20 @@ async function addSubject(event) {
         updateFormMode();
         renderDashboard();
 
+        showMessage(errorMessage, "Subject added successfully!", "success");
+
     } catch (error) {
         console.error("Add subject error:", error);
-        errorMessage.textContent = error.message;
+
+        showMessage(errorMessage, getErrorMessage(error));
+
     } finally {
-        if (submitButton) submitButton.disabled = false;
+        isSaving = false;
+
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = "+ Add Subject";
+        }
     }
 }
 
@@ -405,6 +447,7 @@ function renderSubjects() {
         const { attended, total } = getAttendance(subject);
 
         const percentage = getPercentage(attended, total);
+
         const status = getStatus(
             percentage,
             total,
@@ -537,24 +580,41 @@ function renderSubjects() {
 async function handleSubjectClick(event) {
     const button = event.target.closest("button[data-action]");
 
-    if (!button) return;
+    if (!button || isSaving) return;
 
     const id = button.dataset.id;
-    const subject = subjects.find(item => item.id === id);
+
+    const subject = subjects.find(
+        item => String(item.id) === String(id)
+    );
 
     if (!subject) return;
 
     const action = button.dataset.action;
 
+    if (action === "delete") {
+        if (!confirm(`Delete ${subject.name} and its attendance records?`)) {
+            return;
+        }
+    }
+
+    if (action === "present" || action === "absent") {
+        const dateInput = document.getElementById(`date-${id}`);
+        const date = dateInput?.value;
+
+        if (!date || date > getTodayDate()) {
+            alert("Select a valid date.");
+            return;
+        }
+    }
+
     button.disabled = true;
+
+    const originalText = button.textContent;
+    button.textContent = "Please wait...";
 
     try {
         if (action === "delete") {
-            if (!confirm(`Delete ${subject.name}?`)) {
-                button.disabled = false;
-                return;
-            }
-
             const { error } = await supabaseClient
                 .from("subjects")
                 .delete()
@@ -563,22 +623,22 @@ async function handleSubjectClick(event) {
 
             if (error) throw error;
 
-            subjects = subjects.filter(item => item.id !== id);
+            subjects = subjects.filter(
+                item => String(item.id) !== String(id)
+            );
+
             renderDashboard();
             return;
         }
 
         if (action === "present" || action === "absent") {
-            const dateInput = document.getElementById(`date-${id}`);
-            const date = dateInput?.value;
+            const date = document.getElementById(`date-${id}`).value;
 
-            if (!date || date > getTodayDate()) {
-                alert("Select a valid date.");
-                return;
-            }
+            const status = action === "present"
+                ? "present"
+                : "absent";
 
-            const status = action === "present" ? "present" : "absent";
-
+            // Upsert allows correcting an existing attendance record.
             const { error } = await supabaseClient
                 .from("attendance_records")
                 .upsert({
@@ -597,13 +657,15 @@ async function handleSubjectClick(event) {
             );
 
             if (existing) {
-                existing.status = action === "present"
+                existing.status = status === "present"
                     ? "Present"
                     : "Absent";
             } else {
                 subject.records.push({
                     date,
-                    status: action === "present" ? "Present" : "Absent"
+                    status: status === "present"
+                        ? "Present"
+                        : "Absent"
                 });
             }
 
@@ -616,8 +678,15 @@ async function handleSubjectClick(event) {
 
     } catch (error) {
         console.error("Subject action error:", error);
-        alert("Operation failed: " + error.message);
-        button.disabled = false;
+
+        alert("Operation failed: " + getErrorMessage(error));
+
+    } finally {
+        // Re-enable only if the original button is still on the page.
+        if (button.isConnected) {
+            button.disabled = false;
+            button.textContent = originalText;
+        }
     }
 }
 
@@ -630,10 +699,10 @@ async function handleSubjectChange(event) {
         'select[data-action="change-mode"]'
     );
 
-    if (!select) return;
+    if (!select || isSaving) return;
 
     const subject = subjects.find(
-        item => item.id === select.dataset.id
+        item => String(item.id) === String(select.dataset.id)
     );
 
     if (!subject) return;
@@ -653,11 +722,14 @@ async function handleSubjectChange(event) {
         if (error) throw error;
 
         subject.mode = newMode;
+
         renderDashboard();
 
     } catch (error) {
         console.error("Mode update error:", error);
-        alert("Unable to change attendance mode: " + error.message);
+
+        alert("Unable to change attendance mode: " + getErrorMessage(error));
+
         select.value = previousMode;
         select.disabled = false;
     }
@@ -673,6 +745,7 @@ function renderStatistics() {
 
     subjects.forEach(subject => {
         const data = getAttendance(subject);
+
         attended += data.attended;
         total += data.total;
     });
@@ -680,6 +753,7 @@ function renderStatistics() {
     const percentage = getPercentage(attended, total);
 
     overallAttendance.textContent = `${percentage.toFixed(1)}%`;
+
     overallProgress.style.width =
         `${Math.min(percentage, 100)}%`;
 
@@ -730,6 +804,7 @@ function renderRecentActivity() {
             <div class="activity-item">
                 <div class="activity-info">
                     <span class="activity-dot ${cls}"></span>
+
                     <div>
                         <strong>${escapeHTML(item.name)}</strong>
                         <small>${escapeHTML(item.date)}</small>
@@ -753,6 +828,7 @@ function renderWeeklyChart() {
 
     for (let i = 6; i >= 0; i--) {
         const date = new Date();
+
         date.setDate(date.getDate() - i);
 
         const dateString = [
@@ -870,7 +946,10 @@ function renderDashboard() {
 async function handleLogout() {
     const logoutBtn = document.getElementById("logoutBtn");
 
-    if (logoutBtn) logoutBtn.disabled = true;
+    if (logoutBtn) {
+        logoutBtn.disabled = true;
+        logoutBtn.textContent = "Logging out...";
+    }
 
     try {
         const { error } = await supabaseClient.auth.signOut();
@@ -881,32 +960,216 @@ async function handleLogout() {
 
     } catch (error) {
         console.error("Logout error:", error);
-        alert("Logout failed: " + error.message);
 
-        if (logoutBtn) logoutBtn.disabled = false;
+        alert("Logout failed: " + getErrorMessage(error));
+
+        if (logoutBtn) {
+            logoutBtn.disabled = false;
+            logoutBtn.textContent = "Logout";
+        }
     }
 }
 
 // ==========================================
-// 17. START APPLICATION
+// 17. EDITABLE STUDENT PROFILE
+// ==========================================
+
+function setupProfileEditing() {
+    const profileSection = document.getElementById("profile");
+    const nameInput = document.getElementById("profileFullName");
+    const rollInput = document.getElementById("profileRollNumber");
+    const emailInput = document.getElementById("profileEmailInput");
+
+    if (!profileSection || !nameInput || !rollInput || !emailInput) {
+        return;
+    }
+
+    const actions = document.createElement("div");
+
+    actions.style.cssText = `
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:20px;
+    `;
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.textContent = "Edit Profile";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.textContent = "Save Changes";
+    saveBtn.hidden = true;
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.hidden = true;
+
+    const message = document.createElement("p");
+
+    message.style.marginTop = "12px";
+    message.setAttribute("aria-live", "polite");
+
+    actions.append(editBtn, saveBtn, cancelBtn);
+    profileSection.append(actions, message);
+
+    let originalName = "";
+    let originalRoll = "";
+
+    function setEditing(enabled) {
+        nameInput.readOnly = !enabled;
+        rollInput.readOnly = !enabled;
+
+        editBtn.hidden = enabled;
+        saveBtn.hidden = !enabled;
+        cancelBtn.hidden = !enabled;
+    }
+
+    editBtn.addEventListener("click", () => {
+        originalName = nameInput.value;
+        originalRoll = rollInput.value;
+
+        showMessage(message, "");
+
+        setEditing(true);
+    });
+
+    cancelBtn.addEventListener("click", () => {
+        nameInput.value = originalName;
+        rollInput.value = originalRoll;
+
+        showMessage(message, "");
+
+        setEditing(false);
+    });
+
+    saveBtn.addEventListener("click", async () => {
+        const fullName = nameInput.value.trim();
+        const rollNumber = rollInput.value.trim();
+
+        if (!fullName || !rollNumber) {
+            showMessage(
+                message,
+                "Please enter both your name and roll number."
+            );
+            return;
+        }
+
+        if (!currentUserId) {
+            showMessage(
+                message,
+                "Your account could not be identified. Please refresh."
+            );
+            return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        showMessage(message, "Saving profile...", "success");
+
+        try {
+            const { error } = await supabaseClient
+                .from("profiles")
+                .upsert({
+                    id: currentUserId,
+                    full_name: fullName,
+                    roll_number: rollNumber
+                }, {
+                    onConflict: "id"
+                });
+
+            if (error) throw error;
+
+            // Keep signup metadata in sync as a backup.
+            const { error: authError } =
+                await supabaseClient.auth.updateUser({
+                    data: {
+                        full_name: fullName,
+                        roll_number: rollNumber
+                    }
+                });
+
+            if (authError) {
+                console.warn(
+                    "Profile saved, but metadata update failed:",
+                    authError.message
+                );
+            }
+
+            const initials = fullName
+                .trim()
+                .split(/\s+/)
+                .map(word => word.charAt(0))
+                .join("")
+                .substring(0, 2)
+                .toUpperCase() || "S";
+
+            const setText = (id, value) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value;
+            };
+
+            setText("profileName", fullName);
+            setText("profilePageName", fullName);
+            setText("profileAvatar", initials);
+            setText("profilePageAvatar", initials);
+
+            showMessage(
+                message,
+                "Profile updated successfully!",
+                "success"
+            );
+
+            setEditing(false);
+
+        } catch (error) {
+            console.error("Profile update error:", error);
+
+            showMessage(
+                message,
+                "Could not save profile: " + getErrorMessage(error)
+            );
+
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Changes";
+        }
+    });
+
+    // Email is managed by Supabase Auth, not the profile editor.
+    emailInput.readOnly = true;
+    setEditing(false);
+}
+
+// ==========================================
+// 18. START APPLICATION
 // ==========================================
 
 async function startApplication() {
     try {
-        if (
-            !window.supabaseClient &&
-            typeof supabaseClient === "undefined"
-        ) {
+        if (typeof supabaseClient === "undefined") {
             throw new Error(
                 "Supabase client was not initialized. Check index.html."
             );
         }
+
+        subjectsList.innerHTML = `
+            <div class="empty-state">
+                <h3>Loading AttendSafe...</h3>
+                <p>Please wait while your cloud data is loaded.</p>
+            </div>
+        `;
 
         const loaded = await loadSubjectsFromCloud();
 
         if (!loaded) return;
 
         await loadProfileFromCloud();
+
+        setupProfileEditing();
 
         updateFormMode();
         renderDashboard();
@@ -935,137 +1198,22 @@ async function startApplication() {
         subjectsList.innerHTML = `
             <div class="empty-state">
                 <h3>Unable to load AttendSafe</h3>
-                <p>${escapeHTML(error.message)}</p>
-                <p>Check your internet connection and Supabase settings.</p>
+                <p>${escapeHTML(getErrorMessage(error))}</p>
+                <p>Check your internet connection and try refreshing.</p>
             </div>
         `;
     }
 }
 
-attendanceModeInput.addEventListener("change", updateFormMode);
+// ==========================================
+// 19. EVENT LISTENERS
+// ==========================================
+
+if (attendanceModeInput) {
+    attendanceModeInput.addEventListener(
+        "change",
+        updateFormMode
+    );
+}
 
 startApplication();
-
-/* =========================================
-   ATTENDSAFE - EDITABLE STUDENT PROFILE
-========================================= */
-
-(function setupProfileEditing() {
-    const profileSection = document.getElementById("profile");
-    const nameInput = document.getElementById("profileFullName");
-    const rollInput = document.getElementById("profileRollNumber");
-    const emailInput = document.getElementById("profileEmailInput");
-
-    if (!profileSection || !nameInput || !rollInput || !emailInput) return;
-
-    const actions = document.createElement("div");
-    actions.style.cssText = "display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;";
-
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.textContent = "Edit Profile";
-
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.textContent = "Save Changes";
-    saveBtn.hidden = true;
-
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.textContent = "Cancel";
-    cancelBtn.hidden = true;
-
-    const message = document.createElement("p");
-    message.style.marginTop = "12px";
-    message.setAttribute("aria-live", "polite");
-
-    actions.append(editBtn, saveBtn, cancelBtn);
-    profileSection.append(actions, message);
-
-    let originalName = "";
-    let originalRoll = "";
-
-    function setEditing(enabled) {
-        nameInput.readOnly = !enabled;
-        rollInput.readOnly = !enabled;
-        editBtn.hidden = enabled;
-        saveBtn.hidden = !enabled;
-        cancelBtn.hidden = !enabled;
-    }
-
-    editBtn.addEventListener("click", () => {
-        originalName = nameInput.value;
-        originalRoll = rollInput.value;
-        message.textContent = "";
-        setEditing(true);
-    });
-
-    cancelBtn.addEventListener("click", () => {
-        nameInput.value = originalName;
-        rollInput.value = originalRoll;
-        message.textContent = "";
-        setEditing(false);
-    });
-
-    saveBtn.addEventListener("click", async () => {
-        const fullName = nameInput.value.trim();
-        const rollNumber = rollInput.value.trim();
-
-        if (!fullName || !rollNumber) {
-            message.textContent = "Please enter both your name and roll number.";
-            return;
-        }
-
-        if (!currentUserId) {
-            message.textContent = "Your account could not be identified. Please refresh.";
-            return;
-        }
-
-        saveBtn.disabled = true;
-        message.textContent = "Saving profile...";
-
-        try {
-            const { data, error } = await supabaseClient
-                .from("profiles")
-                .update({
-                    full_name: fullName,
-                    roll_number: rollNumber
-                })
-                .eq("id", currentUserId)
-                .select("id")
-                .maybeSingle();
-
-            if (error) throw error;
-
-            if (!data) {
-                throw new Error("Your profile record was not found in the database.");
-            }
-
-            const { error: authError } = await supabaseClient.auth.updateUser({
-                data: {
-                    full_name: fullName,
-                    roll_number: rollNumber
-                }
-            });
-
-            if (authError) throw authError;
-
-            const initial = fullName.charAt(0).toUpperCase();
-
-            document.getElementById("profileName").textContent = fullName;
-            document.getElementById("profilePageName").textContent = fullName;
-            document.getElementById("profileAvatar").textContent = initial;
-            document.getElementById("profilePageAvatar").textContent = initial;
-
-            message.textContent = "Profile updated successfully!";
-            setEditing(false);
-
-        } catch (error) {
-            console.error("Profile update error:", error);
-            message.textContent = "Could not save: " + error.message;
-        } finally {
-            saveBtn.disabled = false;
-        }
-    });
-})();
-
