@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,338 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f7f6">
     <title>AttendSafe | Student Dashboard</title>
+
+    <!-- Main Stylesheet -->
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        :root {
-            --as-green: #145c38;
-            --as-dark: #103c29;
-            --as-light: #eaf3ed;
-            --as-bg: #f5f7f6;
-            --as-border: #e5ebe7;
-            --as-text: #202923;
-            --as-muted: #78827c;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 25px;
-        }
-
-        body {
-            background: var(--as-bg);
-            color: var(--as-text);
-        }
-
-        .app-layout {
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar-nav {
-            gap: 7px;
-        }
-
-        .nav-link {
-            transition: background .2s ease, color .2s ease;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            background: rgba(255,255,255,.11);
-        }
-
-        .main-content {
-            min-width: 0;
-        }
-
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            background: rgba(255,255,255,.94);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--as-border);
-        }
-
-        .dashboard-content {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .page-heading {
-            margin-bottom: 0;
-            align-items: center;
-        }
-
-        .page-heading h1 {
-            margin-bottom: 6px;
-        }
-
-        .page-heading p {
-            color: var(--as-muted);
-        }
-
-        .stats-grid {
-            gap: 15px;
-            margin-bottom: 0;
-        }
-
-        .stat-card {
-            border: 1px solid var(--as-border);
-            border-radius: 15px;
-            box-shadow: 0 3px 12px rgba(20,50,30,.035);
-        }
-
-        .dashboard-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            margin-bottom: 0;
-        }
-
-        .panel {
-            border: 1px solid var(--as-border);
-            border-radius: 16px;
-            box-shadow: 0 3px 12px rgba(20,50,30,.035);
-            scroll-margin-top: 90px;
-        }
-
-        .subjects-panel {
-            order: 1;
-        }
-
-        .activity-panel {
-            order: 2;
-        }
-
-        .subjects-list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .panel-heading {
-            margin-bottom: 18px;
-        }
-
-        .panel-heading p {
-            color: var(--as-muted);
-        }
-
-        .dashboard-tools {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding: 15px 18px;
-            background: white;
-            border: 1px solid var(--as-border);
-            border-radius: 14px;
-        }
-
-        .dashboard-tools h3 {
-            font-size: 15px;
-            margin: 0;
-        }
-
-        .dashboard-tools p {
-            font-size: 12px;
-            color: var(--as-muted);
-            margin: 4px 0 0;
-        }
-
-        .tools-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .tools-actions button {
-            padding: 9px 13px;
-            border: 1px solid var(--as-border);
-            background: white;
-            border-radius: 9px;
-            cursor: pointer;
-            font-weight: 600;
-            color: var(--as-dark);
-        }
-
-        .tools-actions button:hover {
-            background: var(--as-light);
-        }
-
-        .extra-features {
-            display: grid;
-            gap: 12px;
-        }
-
-        .extra-features details {
-            background: white;
-            border: 1px solid var(--as-border);
-            border-radius: 14px;
-            overflow: hidden;
-        }
-
-        .extra-features summary {
-            list-style: none;
-            cursor: pointer;
-            padding: 17px 19px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 650;
-            color: var(--as-dark);
-        }
-
-        .extra-features summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .extra-features summary::after {
-            content: "+";
-            font-size: 21px;
-            color: var(--as-green);
-        }
-
-        .extra-features details[open] summary::after {
-            content: "−";
-        }
-
-        .extra-feature-content {
-            padding: 0 18px 18px;
-        }
-
-        #smartAlerts,
-        #attendanceCalendar {
-            margin-top: 0 !important;
-            width: 100%;
-        }
-
-        .analytics-panel,
-        .add-subject-panel,
-        .profile-panel {
-            margin-top: 0;
-        }
-
-        .profile-information {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .footer {
-            margin-top: 30px;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        input,
-        select {
-            max-width: 100%;
-        }
-
-        @media (max-width: 900px) {
-            .subjects-list {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .app-layout {
-                display: block;
-            }
-
-            .sidebar {
-                width: 100%;
-                height: auto;
-                min-height: 0;
-                position: relative;
-            }
-
-            .sidebar-nav {
-                display: flex;
-                flex-wrap: wrap;
-            }
-
-            .main-content {
-                width: 100%;
-                margin-left: 0;
-                padding: 14px;
-            }
-
-            .topbar {
-                position: relative;
-                padding: 12px;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .profile-information {
-                grid-template-columns: 1fr;
-            }
-
-            .page-heading {
-                align-items: flex-start;
-                gap: 12px;
-            }
-
-            .tools-actions {
-                width: 100%;
-            }
-
-            .tools-actions button {
-                flex: 1;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .main-content {
-                padding: 12px;
-            }
-
-            .page-heading {
-                flex-direction: column;
-            }
-
-            .page-heading .add-button {
-                width: 100%;
-            }
-
-            .dashboard-tools {
-                align-items: flex-start;
-            }
-
-            .tools-actions {
-                flex-direction: column;
-            }
-
-            .tools-actions button {
-                width: 100%;
-            }
-        }
-    </style>
 </head>
 
 <body>
+
 <div class="app-layout">
 
     <!-- SIDEBAR -->
@@ -352,6 +27,7 @@
         </div>
 
         <nav class="sidebar-nav">
+
             <a href="#dashboard" class="nav-link active">
                 <span>▦</span> Dashboard
             </a>
@@ -375,6 +51,7 @@
             <a href="#profile" class="nav-link">
                 <span>♙</span> My Profile
             </a>
+
         </nav>
 
         <button id="logoutBtn" class="logout-btn">
@@ -391,211 +68,282 @@
 
     </aside>
 
+
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
+        <!-- TOPBAR -->
         <header class="topbar">
+
             <div>
                 <p class="breadcrumb">Student Portal / Dashboard</p>
             </div>
 
             <div class="profile-area">
                 <div class="profile-avatar" id="profileAvatar">S</div>
+
                 <div>
                     <strong id="profileName">Loading...</strong>
                     <small id="profileEmail">Loading account...</small>
                 </div>
             </div>
+
         </header>
 
+
+        <!-- DASHBOARD -->
         <section id="dashboard" class="dashboard-content">
 
             <!-- PAGE HEADING -->
             <div class="page-heading">
+
                 <div>
                     <h1>Student Dashboard</h1>
                     <p>Welcome back! Here's your attendance overview.</p>
                 </div>
 
-                <button class="add-button"
-                    onclick="document.getElementById('add-subject').scrollIntoView({behavior:'smooth'})">
+                <button
+                    class="add-button"
+                    onclick="document.getElementById('add-subject').scrollIntoView({behavior:'smooth'})"
+                >
                     + Add Subject
                 </button>
+
             </div>
+
 
             <!-- STATISTICS -->
             <section class="stats-grid">
 
                 <article class="stat-card">
+
                     <div class="stat-heading">
                         <span>Overall Attendance</span>
                         <span class="stat-icon">%</span>
                     </div>
+
                     <h2 id="overallAttendance">0%</h2>
                     <p>Across all subjects</p>
+
                     <div class="stat-progress">
                         <div id="overallProgress" style="width:0%"></div>
                     </div>
+
                 </article>
 
+
                 <article class="stat-card">
+
                     <div class="stat-heading">
                         <span>Total Classes</span>
                         <span class="stat-icon">▤</span>
                     </div>
+
                     <h2 id="totalClasses">0</h2>
                     <p>Classes conducted</p>
+
                 </article>
 
+
                 <article class="stat-card">
+
                     <div class="stat-heading">
                         <span>Classes Attended</span>
                         <span class="stat-icon">✓</span>
                     </div>
+
                     <h2 id="presentClasses">0</h2>
                     <p>Present classes</p>
+
                 </article>
 
+
                 <article class="stat-card">
+
                     <div class="stat-heading">
                         <span>Total Subjects</span>
                         <span class="stat-icon">▦</span>
                     </div>
+
                     <h2 id="totalSubjects">0</h2>
                     <p>Subjects being tracked</p>
+
                 </article>
 
             </section>
 
+
             <!-- QUICK TOOLS -->
             <section class="dashboard-tools">
+
                 <div>
                     <h3>Quick Actions</h3>
                     <p>Manage your attendance reports and reminders.</p>
                 </div>
 
-                <div class="tools-actions" id="exportToolbar">
-                </div>
+                <div class="tools-actions" id="exportToolbar"></div>
+
             </section>
+
 
             <!-- SUBJECTS -->
             <section id="subjects" class="panel subjects-panel">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>My Subjects</h2>
                         <p>View and update your attendance.</p>
                     </div>
 
                     <a href="#add-subject">+ Add</a>
+
                 </div>
 
                 <div id="subjectsList" class="subjects-list">
+
                     <div class="empty-state">
                         <h3>No subjects added</h3>
                         <p>Add your first subject to see attendance.</p>
                     </div>
+
                 </div>
 
             </section>
+
 
             <!-- EXTRA FEATURES -->
             <section class="extra-features">
 
                 <details>
+
                     <summary>
                         <span>Smart Attendance Insights</span>
                     </summary>
+
                     <div class="extra-feature-content">
                         <div id="smartAlerts"></div>
                     </div>
+
                 </details>
 
+
                 <details>
+
                     <summary>
                         <span>Monthly Attendance Calendar</span>
                     </summary>
+
                     <div class="extra-feature-content">
                         <div id="attendanceCalendar"></div>
                     </div>
+
                 </details>
 
             </section>
+
 
             <!-- RECENT ACTIVITY -->
             <section id="activity" class="panel activity-panel">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>Recent Activity</h2>
                         <p>Your latest attendance records.</p>
                     </div>
+
                 </div>
 
                 <div id="recentActivity">
+
                     <div class="empty-state">
                         <h3>No activity yet</h3>
                         <p>Your daily attendance will appear here.</p>
                     </div>
+
                 </div>
 
             </section>
+
 
             <!-- ANALYTICS -->
             <section id="analytics" class="panel analytics-panel">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>Attendance Analytics</h2>
                         <p>Understand your attendance trends over time.</p>
                     </div>
+
                 </div>
 
                 <div id="weeklyChart" class="chart-area">
+
                     <div class="chart-empty">
                         <span>▥</span>
-                        <p>Attendance analytics will appear here after you record classes.</p>
+                        <p>
+                            Attendance analytics will appear here after you record classes.
+                        </p>
                     </div>
+
                 </div>
 
             </section>
+
 
             <!-- ADD SUBJECT -->
             <section id="add-subject" class="panel add-subject-panel">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>Add New Subject</h2>
                         <p>Set up attendance tracking for a subject.</p>
                     </div>
+
                 </div>
+
 
                 <form id="subjectForm">
 
                     <div class="form-grid">
 
                         <div class="form-group">
+
                             <label for="subjectName">Subject Name</label>
+
                             <input
                                 type="text"
                                 id="subjectName"
                                 placeholder="e.g. Mathematics"
                                 required
                             >
+
                         </div>
 
+
                         <div class="form-group">
+
                             <label for="attendanceMode">Attendance Method</label>
+
                             <select id="attendanceMode">
+
                                 <option value="manual">Manual Entry</option>
                                 <option value="daily">Daily Tracking</option>
+
                             </select>
+
                         </div>
+
 
                         <div id="manualFields" class="form-grid manual-fields">
 
                             <div class="form-group">
+
                                 <label for="attended">Classes Attended</label>
+
                                 <input
                                     type="number"
                                     id="attended"
@@ -603,10 +351,14 @@
                                     step="1"
                                     value="0"
                                 >
+
                             </div>
 
+
                             <div class="form-group">
+
                                 <label for="total">Total Classes</label>
+
                                 <input
                                     type="number"
                                     id="total"
@@ -614,12 +366,16 @@
                                     step="1"
                                     value="0"
                                 >
+
                             </div>
 
                         </div>
 
+
                         <div class="form-group">
+
                             <label for="required">Required Attendance (%)</label>
+
                             <input
                                 type="number"
                                 id="required"
@@ -629,9 +385,11 @@
                                 value="75"
                                 required
                             >
+
                         </div>
 
                     </div>
+
 
                     <p id="errorMessage" class="error-message"></p>
 
@@ -643,15 +401,19 @@
 
             </section>
 
+
             <!-- PROFILE -->
             <section id="profile" class="panel profile-panel">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>My Profile</h2>
                         <p>Your registered student account details.</p>
                     </div>
+
                 </div>
+
 
                 <div class="profile-details">
 
@@ -667,24 +429,49 @@
 
                 </div>
 
+
                 <div class="profile-information">
 
                     <div class="form-group">
+
                         <label>Full Name</label>
-                        <input type="text" id="profileFullName" readonly>
+
+                        <input
+                            type="text"
+                            id="profileFullName"
+                            readonly
+                        >
+
                     </div>
 
+
                     <div class="form-group">
+
                         <label>Roll Number</label>
-                        <input type="text" id="profileRollNumber" readonly>
+
+                        <input
+                            type="text"
+                            id="profileRollNumber"
+                            readonly
+                        >
+
                     </div>
 
+
                     <div class="form-group">
+
                         <label>Email Address</label>
-                        <input type="email" id="profileEmailInput" readonly>
+
+                        <input
+                            type="email"
+                            id="profileEmailInput"
+                            readonly
+                        >
+
                     </div>
 
                 </div>
+
 
                 <p class="profile-note">
                     Your profile information is linked to your registered account.
@@ -694,17 +481,23 @@
 
         </section>
 
+
+        <!-- FOOTER -->
         <footer class="footer">
             <p>AttendSafe © 2026 · Student Attendance Management</p>
         </footer>
 
     </main>
+
 </div>
+
 
 <!-- SUPABASE CONNECTION -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+
 <script>
+
     // =====================================
     // SUPABASE CONFIGURATION
     // =====================================
@@ -712,7 +505,6 @@
     const SUPABASE_URL =
         "https://ybhvbhrprnufaavwonzp.supabase.co";
 
-    // CORRECT PUBLISHABLE KEY
     const SUPABASE_KEY =
         "sb_publishable_u1HhjJPdZmJiW4x8A47XAg_U7uYpcZz";
 
@@ -721,12 +513,15 @@
         SUPABASE_KEY
     );
 
+
     // =====================================
     // AUTHENTICATION PROTECTION
     // =====================================
 
     async function protectDashboard() {
+
         try {
+
             const { data, error } =
                 await supabaseClient.auth.getSession();
 
@@ -735,11 +530,15 @@
             }
 
             if (!data.session) {
+
                 window.location.replace("auth.html");
                 return;
+
             }
 
+
             // Load dashboard JavaScript after authentication.
+
             const script = document.createElement("script");
 
             script.src = "script.js";
@@ -754,7 +553,9 @@
 
             document.body.appendChild(script);
 
+
         } catch (error) {
+
             console.error("Authentication error:", error);
 
             alert(
@@ -762,10 +563,14 @@
             );
 
             window.location.replace("auth.html");
+
         }
+
     }
 
+
     protectDashboard();
+
 
     // =====================================
     // SIDEBAR NAVIGATION
@@ -790,7 +595,9 @@
         });
 
     });
+
 </script>
 
 </body>
 </html>
+```
