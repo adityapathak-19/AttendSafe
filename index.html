@@ -54,6 +54,9 @@
                 </a>
 
             </nav>
+            <button id="logoutBtn" class="logout-btn">
+    <span>↪</span> Logout
+</button>
 
             <div class="sidebar-bottom">
                 <div class="system-status">
@@ -383,7 +386,44 @@
 
 
     <!-- JAVASCRIPT -->
-    <script src="script.js"></script>
+   
+<!-- SUPABASE CONNECTION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+    const SUPABASE_URL = "https://ybhvbhrprnufaavwonzp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_u1HhjJPdZmJiW4x8A47XAg_U7uYpcZz";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    async function protectDashboard() {
+        try {
+            const { data, error } =
+                await supabaseClient.auth.getSession();
+
+            if (error) throw error;
+
+            if (!data.session) {
+                window.location.replace("auth.html");
+                return;
+            }
+
+            // Load dashboard JavaScript only after authentication.
+            const script = document.createElement("script");
+            script.src = "script.js";
+            document.body.appendChild(script);
+
+        } catch (error) {
+            console.error("Authentication error:", error);
+            window.location.replace("auth.html");
+        }
+    }
+
+    protectDashboard();
+</script>
 </body>
 </html>
+
