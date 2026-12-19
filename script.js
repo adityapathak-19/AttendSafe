@@ -945,3 +945,127 @@ async function startApplication() {
 attendanceModeInput.addEventListener("change", updateFormMode);
 
 startApplication();
+
+/* =========================================
+   ATTENDSAFE - EDITABLE STUDENT PROFILE
+========================================= */
+
+(function setupProfileEditing() {
+    const profileSection = document.getElementById("profile");
+    const nameInput = document.getElementById("profileFullName");
+    const rollInput = document.getElementById("profileRollNumber");
+    const emailInput = document.getElementById("profileEmailInput");
+
+    if (!profileSection || !nameInput || !rollInput || !emailInput) return;
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.textContent = "Edit Profile";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.textContent = "Save Changes";
+    saveBtn.hidden = true;
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.hidden = true;
+
+    const message = document.createElement("p");
+    message.style.marginTop = "12px";
+    message.setAttribute("aria-live", "polite");
+
+    actions.append(editBtn, saveBtn, cancelBtn);
+    profileSection.append(actions, message);
+
+    let originalName = "";
+    let originalRoll = "";
+
+    function setEditing(enabled) {
+        nameInput.readOnly = !enabled;
+        rollInput.readOnly = !enabled;
+        editBtn.hidden = enabled;
+        saveBtn.hidden = !enabled;
+        cancelBtn.hidden = !enabled;
+    }
+
+    editBtn.addEventListener("click", () => {
+        originalName = nameInput.value;
+        originalRoll = rollInput.value;
+        message.textContent = "";
+        setEditing(true);
+    });
+
+    cancelBtn.addEventListener("click", () => {
+        nameInput.value = originalName;
+        rollInput.value = originalRoll;
+        message.textContent = "";
+        setEditing(false);
+    });
+
+    saveBtn.addEventListener("click", async () => {
+        const fullName = nameInput.value.trim();
+        const rollNumber = rollInput.value.trim();
+
+        if (!fullName || !rollNumber) {
+            message.textContent = "Please enter both your name and roll number.";
+            return;
+        }
+
+        if (!currentUserId) {
+            message.textContent = "Your account could not be identified. Please refresh.";
+            return;
+        }
+
+        saveBtn.disabled = true;
+        message.textContent = "Saving profile...";
+
+        try {
+            const { data, error } = await supabaseClient
+                .from("profiles")
+                .update({
+                    full_name: fullName,
+                    roll_number: rollNumber
+                })
+                .eq("id", currentUserId)
+                .select("id")
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (!data) {
+                throw new Error("Your profile record was not found in the database.");
+            }
+
+            const { error: authError } = await supabaseClient.auth.updateUser({
+                data: {
+                    full_name: fullName,
+                    roll_number: rollNumber
+                }
+            });
+
+            if (authError) throw authError;
+
+            const initial = fullName.charAt(0).toUpperCase();
+
+            document.getElementById("profileName").textContent = fullName;
+            document.getElementById("profilePageName").textContent = fullName;
+            document.getElementById("profileAvatar").textContent = initial;
+            document.getElementById("profilePageAvatar").textContent = initial;
+
+            message.textContent = "Profile updated successfully!";
+            setEditing(false);
+
+        } catch (error) {
+            console.error("Profile update error:", error);
+            message.textContent = "Could not save: " + error.message;
+        } finally {
+            saveBtn.disabled = false;
+        }
+    });
+})();
+

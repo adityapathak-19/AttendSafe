@@ -875,3 +875,180 @@ select:focus {
     }
 
 }
+
+/* =========================================
+   ATTENDSAFE - PREMIUM PROFILE DESIGN
+========================================= */
+
+#profile.profile-panel {
+    padding: 30px;
+    margin-top: 28px;
+    border: 1px solid #e5ebe7;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+#profile .panel-heading {
+    margin-bottom: 26px;
+}
+
+#profile .panel-heading h2 {
+    color: #183d2b;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+#profile .panel-heading p {
+    color: #78827c;
+    font-size: 14px;
+}
+
+/* Student identity */
+
+#profile .profile-details {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    margin-bottom: 26px;
+    background: #f3f7f4;
+    border: 1px solid #e5eee8;
+    border-radius: 13px;
+}
+
+#profile .profile-large-avatar {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #183d2b;
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+#profile .profile-details h3 {
+    font-size: 19px;
+    color: #183d2b;
+    margin-bottom: 5px;
+}
+
+#profile .profile-details p {
+    color: #78827c;
+    font-size: 14px;
+}
+
+/* Information fields */
+
+#profile .profile-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 850px;
+}
+
+#profile .profile-information .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+#profile .profile-information .form-group:last-child {
+    grid-column: 1 / -1;
+}
+
+#profile .profile-information label {
+    color: #35483c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#profile .profile-information input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #e1e8e3;
+    border-radius: 9px;
+    background: #f8faf8;
+    color: #26372c;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+#profile .profile-information input:not([readonly]) {
+    background: #ffffff;
+    border-color: #387653;
+    box-shadow: 0 0 0 3px rgba(56, 118, 83, 0.10);
+}
+
+#profile .profile-information input:focus {
+    border-color: #387653;
+}
+
+/* Profile action buttons */
+
+#profile > div > button,
+#profile .profile-actions button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 21px;
+    background: #183d2b;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#profile button:hover {
+    background: #286044;
+    transform: translateY(-1px);
+}
+
+#profile button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#profile button[hidden] {
+    display: none !important;
+}
+
+/* Profile message */
+
+#profile .profile-note {
+    margin-top: 18px;
+    color: #78827c;
+    font-size: 13px;
+}
+
+#profile [aria-live="polite"] {
+    font-size: 13px;
+    color: #286044;
+}
+
+/* Mobile layout */
+
+@media (max-width: 650px) {
+    #profile.profile-panel {
+        padding: 20px;
+    }
+
+    #profile .profile-information {
+        grid-template-columns: 1fr;
+    }
+
+    #profile .profile-information .form-group:last-child {
+        grid-column: auto;
+    }
+
+    #profile .profile-details {
+        padding: 16px;
+    }
+}
