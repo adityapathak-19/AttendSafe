@@ -705,3 +705,25 @@ if (logoutBtn) {
         window.location.replace("auth.html");
     });
 }
+// TEST READING SUBJECTS FROM SUPABASE
+async function testLoadCloudSubjects() {
+    const { data, error } = await supabaseClient
+        .from("subjects")
+        .select("id, name, mode, attended, total, required");
+
+    if (error) {
+        console.error("Cloud loading error:", error);
+        alert("Unable to load subjects: " + error.message);
+        return;
+    }
+
+    console.log("Subjects retrieved from cloud:", data);
+
+    alert(
+        "Cloud reading successful! Found " +
+        data.length +
+        " subject(s) in your account."
+    );
+}
+
+testLoadCloudSubjects();
