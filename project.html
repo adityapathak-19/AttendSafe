@@ -1,0 +1,733 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071c12">
+
+    <title>AttendSafe | Smart Attendance Management</title>
+
+    <style>
+        :root {
+            --green: #0c3824;
+            --dark: #071c12;
+            --light: #e9f2eb;
+            --sage: #a8c4ad;
+            --cream: #f6f7f2;
+            --text: #17251b;
+            --muted: #68766c;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+            height: 76px;
+            padding: 0 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--dark);
+            color: white;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: #b8d4bc;
+            color: var(--dark);
+            border-radius: 11px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #d6e4d9;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .hero {
+            background:
+                radial-gradient(circle at 80% 20%, #28573a 0%, transparent 35%),
+                var(--dark);
+            color: white;
+            padding: 105px 8% 115px;
+        }
+
+        .hero-content {
+            max-width: 780px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 7px 14px;
+            border: 1px solid #577a60;
+            border-radius: 30px;
+            color: #c4ddc9;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 6vw, 72px);
+            line-height: 1.08;
+            margin-bottom: 25px;
+            letter-spacing: -2px;
+        }
+
+        .hero h1 span {
+            color: #a8c9ad;
+        }
+
+        .hero p {
+            color: #c5d4c9;
+            max-width: 620px;
+            font-size: 17px;
+            margin-bottom: 34px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 14px 23px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .2s;
+            display: inline-block;
+        }
+
+        .button-primary {
+            background: #c4ddc8;
+            color: var(--dark);
+        }
+
+        .button-secondary {
+            border: 1px solid #78927d;
+            color: white;
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+        }
+
+        .section {
+            padding: 85px 8%;
+        }
+
+        .section-heading {
+            max-width: 650px;
+            margin-bottom: 42px;
+        }
+
+        .section-heading span {
+            color: #477653;
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .section-heading h2 {
+            font-size: 36px;
+            margin: 10px 0;
+            color: var(--green);
+        }
+
+        .section-heading p {
+            color: var(--muted);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 45px;
+            align-items: center;
+        }
+
+        .about-text h3 {
+            font-size: 25px;
+            margin-bottom: 15px;
+            color: var(--green);
+        }
+
+        .about-text p {
+            color: var(--muted);
+            margin-bottom: 15px;
+        }
+
+        .about-card {
+            background: var(--green);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+        }
+
+        .about-card h3 {
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .about-card ul {
+            padding-left: 20px;
+            color: #d5e5d8;
+        }
+
+        .about-card li {
+            margin: 10px 0;
+        }
+
+        .features-section {
+            background: #edf2ec;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid #e2e9e2;
+            padding: 27px;
+            border-radius: 15px;
+            transition: .2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px #183b2110;
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            background: var(--light);
+            color: var(--green);
+            border-radius: 12px;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            color: var(--green);
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .screenshots-grid {
+            display: grid;
+            gap: 35px;
+        }
+
+        .screenshot-card {
+            background: white;
+            padding: 15px;
+            border: 1px solid #e5e9e4;
+            border-radius: 16px;
+        }
+
+        .screenshot-card img {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .screenshot-card h3 {
+            padding: 15px 5px 3px;
+            color: var(--green);
+        }
+
+        .screenshot-card p {
+            padding: 0 5px 10px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .tech-section {
+            background: #edf2ec;
+        }
+
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tech-item {
+            background: white;
+            border: 1px solid #dce6dd;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .cta {
+            background: var(--green);
+            color: white;
+            text-align: center;
+            padding: 85px 8%;
+        }
+
+        .cta h2 {
+            font-size: 37px;
+            margin-bottom: 13px;
+        }
+
+        .cta p {
+            color: #c6d9ca;
+            margin-bottom: 28px;
+        }
+
+        .footer {
+            background: var(--dark);
+            color: #b8c9bc;
+            padding: 28px 8%;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+
+        .footer a {
+            color: #d8e9db;
+        }
+
+        @media (max-width: 850px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .nav-links {
+                gap: 13px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .nav-links a:nth-child(2) {
+                display: none;
+            }
+
+            .hero {
+                padding: 75px 6%;
+            }
+
+            .section {
+                padding: 65px 6%;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2,
+            .cta h2 {
+                font-size: 29px;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <div class="brand">
+            <div class="brand-icon">A</div>
+            AttendSafe
+        </div>
+
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#screenshots">Preview</a>
+            <a href="#technology">Technology</a>
+        </div>
+
+    </nav>
+
+
+    <!-- HERO -->
+    <header class="hero">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                STUDENT ATTENDANCE MANAGEMENT SYSTEM
+            </div>
+
+            <h1>
+                Track Smart.<br>
+                Stay Present.<br>
+                <span>Stay Ahead.</span>
+            </h1>
+
+            <p>
+                A smarter way to manage student attendance.
+                Track multiple subjects, monitor attendance,
+                understand your academic progress and keep
+                your records organised in one place.
+            </p>
+
+            <div class="hero-actions">
+
+                <a
+                    href="https://adityapathak-19.github.io/AttendSafe/auth.html"
+                    class="button button-primary"
+                >
+                    Launch AttendSafe →
+                </a>
+
+                <a
+                    href="https://github.com/adityapathak-19/AttendSafe"
+                    class="button button-secondary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    View on GitHub
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+
+        <div class="section-heading">
+            <span>About the project</span>
+            <h2>Attendance management, simplified.</h2>
+            <p>
+                Built to help students stay organised and
+                understand their attendance throughout the semester.
+            </p>
+        </div>
+
+        <div class="about-grid">
+
+            <div class="about-text">
+
+                <h3>One dashboard. Better visibility.</h3>
+
+                <p>
+                    AttendSafe is a cloud-connected web application
+                    that allows students to manage attendance across
+                    multiple subjects.
+                </p>
+
+                <p>
+                    Students can record attendance, calculate
+                    attendance percentages, review recent activity
+                    and explore useful insights through a central
+                    dashboard.
+                </p>
+
+                <p>
+                    The application uses Supabase for authentication
+                    and cloud data storage.
+                </p>
+
+            </div>
+
+            <div class="about-card">
+
+                <h3>Designed for students</h3>
+
+                <ul>
+                    <li>Organised subject management</li>
+                    <li>Daily attendance recording</li>
+                    <li>Cloud-connected student accounts</li>
+                    <li>Attendance analytics and insights</li>
+                    <li>Downloadable attendance reports</li>
+                </ul>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURES -->
+    <section class="section features-section" id="features">
+
+        <div class="section-heading">
+            <span>What it offers</span>
+            <h2>Everything in one place.</h2>
+            <p>
+                Tools designed to make attendance tracking
+                more convenient and understandable.
+            </p>
+        </div>
+
+        <div class="features-grid">
+
+            <article class="feature-card">
+                <div class="feature-icon">01</div>
+                <h3>Student Authentication</h3>
+                <p>
+                    Registered student accounts with
+                    Supabase authentication.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">02</div>
+                <h3>Subject Management</h3>
+                <p>
+                    Add and manage attendance for
+                    multiple academic subjects.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">03</div>
+                <h3>Daily Attendance</h3>
+                <p>
+                    Record attendance as Present
+                    or Absent for individual subjects.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">04</div>
+                <h3>Smart Insights</h3>
+                <p>
+                    Understand attendance performance
+                    through useful dashboard insights.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">05</div>
+                <h3>Attendance Calendar</h3>
+                <p>
+                    Review recorded attendance through
+                    a monthly calendar.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">06</div>
+                <h3>Reports and Analytics</h3>
+                <p>
+                    Explore attendance trends and
+                    export CSV and PDF reports.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- SCREENSHOTS -->
+    <section class="section" id="screenshots">
+
+        <div class="section-heading">
+            <span>Application preview</span>
+            <h2>Explore AttendSafe.</h2>
+            <p>
+                A look at the actual student attendance application.
+            </p>
+        </div>
+
+        <div class="screenshots-grid">
+
+            <article class="screenshot-card">
+
+                <img
+                    src="screenshots/dashboard.png"
+                    alt="AttendSafe main dashboard"
+                >
+
+                <h3>Student Dashboard</h3>
+
+                <p>
+                    An overview of attendance statistics
+                    and student subjects.
+                </p>
+
+            </article>
+
+
+            <article class="screenshot-card">
+
+                <img
+                    src="screenshots/attendance.png"
+                    alt="AttendSafe attendance management"
+                >
+
+                <h3>Attendance Management</h3>
+
+                <p>
+                    Manage subjects and record attendance.
+                </p>
+
+            </article>
+
+
+            <article class="screenshot-card">
+
+                <img
+                    src="screenshots/analytics.png"
+                    alt="AttendSafe analytics and calendar"
+                >
+
+                <h3>Analytics and Calendar</h3>
+
+                <p>
+                    Review attendance trends and monthly records.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- TECHNOLOGY -->
+    <section class="section tech-section" id="technology">
+
+        <div class="section-heading">
+            <span>Technology stack</span>
+            <h2>Built with modern web technologies.</h2>
+            <p>
+                Technologies used to develop and deploy AttendSafe.
+            </p>
+        </div>
+
+        <div class="tech-grid">
+
+            <div class="tech-item">HTML5</div>
+            <div class="tech-item">CSS3</div>
+            <div class="tech-item">JavaScript</div>
+            <div class="tech-item">Supabase</div>
+            <div class="tech-item">Git</div>
+            <div class="tech-item">GitHub</div>
+            <div class="tech-item">GitHub Pages</div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+    <section class="cta">
+
+        <h2>Ready to stay on track?</h2>
+
+        <p>
+            Explore AttendSafe and take control of your
+            attendance records.
+        </p>
+
+        <a
+            href="https://adityapathak-19.github.io/AttendSafe/auth.html"
+            class="button button-primary"
+        >
+            Open AttendSafe →
+        </a>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <p>
+            © 2026 AttendSafe. Student Attendance Management System.
+        </p>
+
+        <p>
+            Developed by Aditya Raj Pathak
+        </p>
+
+        <a
+            href="https://github.com/adityapathak-19/AttendSafe"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            GitHub Repository
+        </a>
+
+    </footer>
+
+</body>
+</html>
